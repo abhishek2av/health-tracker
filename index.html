@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="theme-color" content="#080f1a">
+  <title>Health Tracker</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    body{background:#080f1a;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh}
+    #app{max-width:430px;margin:0 auto;min-height:100vh;padding-bottom:40px}
+    .header{display:flex;justify-content:space-between;align-items:center;padding:20px 20px 8px}
+    h1{font-size:18px;font-weight:600;color:#f1f5f9}
+    .icon-btn{background:none;border:none;font-size:20px;cursor:pointer;color:#64748b;padding:4px;line-height:1}
+    .card{background:#0f1f33;border-radius:20px;padding:20px 20px 16px;margin:0 20px 12px}
+    .big-num{font-size:52px;font-weight:800;line-height:1;margin:4px 0 2px}
+    .green{color:#4ade80}.red{color:#f87171}.amber{color:#fbbf24}.blue{color:#60a5fa}.muted{color:#475569}
+    .sub-label{font-size:12px;color:#64748b}
+    .progress-bar{background:#1e3a5f;border-radius:99px;height:8px;overflow:hidden;margin:14px 0 8px}
+    .progress-fill{height:100%;border-radius:99px;transition:width 0.4s}
+    .bar-labels{display:flex;justify-content:space-between;font-size:11px;color:#475569}
+    .macro-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 20px 12px}
+    .macro-card{background:#0f1f33;border-radius:14px;padding:10px 8px;text-align:center}
+    .macro-label{font-size:11px;color:#475569;margin-bottom:3px}
+    .macro-val{font-size:18px;font-weight:700}
+    .macro-unit{font-size:10px;color:#475569}
+    .log-btn{width:100%;padding:16px;background:#22c55e;border:none;border-radius:16px;color:#052e16;font-size:17px;font-weight:700;cursor:pointer;display:block;margin:0 0 12px}
+    .log-btn:active{opacity:0.85}
+    .section-label{font-size:11px;color:#475569;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px}
+    .meal-row{background:#0f1f33;border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+    .meal-name{font-size:14px;font-weight:500;color:#e2e8f0;margin-bottom:3px}
+    .meal-macros{font-size:11px;color:#475569}
+    .meal-cal{font-size:14px;font-weight:700;color:#fbbf24;white-space:nowrap}
+    .empty{text-align:center;padding:32px 20px;color:#334155}
+    .loading-wrap{display:flex;flex-direction:column;align-items:center;padding:40px 20px;gap:20px}
+    .spinner{width:44px;height:44px;border:4px solid #1e3a5f;border-top-color:#4ade80;border-radius:50%;animation:spin 0.8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .preview-img{width:180px;height:180px;object-fit:cover;border-radius:16px}
+    .status-txt{color:#64748b;font-size:14px}
+    .full-img{width:100%;height:260px;object-fit:cover;border-radius:18px;margin-bottom:14px;display:block}
+    .confirm-card{background:#0f1f33;border-radius:18px;padding:18px 16px;margin-bottom:14px}
+    .confirm-title{font-size:15px;font-weight:600;color:#e2e8f0;margin-bottom:14px}
+    .nutri-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+    .nutri-box{background:#080f1a;border-radius:12px;padding:12px 10px;text-align:center}
+    .nutri-label{font-size:11px;color:#475569;margin-bottom:4px}
+    .nutri-val{font-size:22px;font-weight:700}
+    .nutri-unit{font-size:11px;color:#475569;margin-left:1px}
+    .notes{font-size:11px;color:#475569;margin-top:8px}
+    .primary-btn{width:100%;padding:15px;background:#22c55e;border:none;border-radius:14px;color:#052e16;font-size:16px;font-weight:700;cursor:pointer;margin-bottom:10px;display:block}
+    .primary-btn:active{opacity:0.85}
+    .secondary-btn{width:100%;padding:13px;background:#0f1f33;border:none;border-radius:14px;color:#64748b;font-size:15px;cursor:pointer;display:block;margin-bottom:8px}
+    .secondary-btn:active{background:#1a2d45}
+    .err-box{margin:12px 20px 0;background:#2d0a0a;border:1px solid #7f1d1d;border-radius:12px;padding:12px 14px;color:#fca5a5;font-size:13px}
+    .settings-card{background:#0f1f33;border-radius:18px;padding:18px 16px;margin-bottom:14px}
+    .settings-label{font-size:13px;color:#64748b;display:block;margin-bottom:8px}
+    .settings-input{width:100%;background:#080f1a;border:1px solid #1e3a5f;border-radius:12px;padding:12px 14px;font-size:20px;color:#e2e8f0;outline:none}
+    .settings-hint{font-size:11px;color:#334155;margin-top:6px}
+    .padded{padding:8px 20px 0}
+    .preview-question{font-size:13px;color:#475569;text-align:center;margin:0 0 16px}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <h1>Health Tracker</h1>
+    <button class="icon-btn" onclick="toggleSettings()">⚙</button>
+  </div>
+  <div id="screen-content"></div>
+</div>
+<input type="file" id="file-input" accept="image/*" capture="environment" class="hidden">
+
+<script>
+const CONFIG = {
+  cloudName: 'dthkghade',
+  apiKey: '658665216966437',
+  apiSecret: '8fTRmYZhmeWXJibRlYF5d361EQY',
+  sheetsUrl: 'https://script.google.com/macros/s/AKfycbxl9daJkxz-J9362OxtlcYxNRf4cHHiuhFOYr0T4epiZci5s7JK-b6XYjw6Z_gTnU_szA/exec'
+};
+
+let state = {
+  screen: 'home',
+  showSettings: false,
+  meals: [],
+  limit: 1800,
+  pendingFile: null,
+  previewUrl: null,
+  analysis: null,
+  cloudUrl: null,
+  status: '',
+  error: ''
+};
+
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+function nowISO() { return new Date().toISOString(); }
+
+function loadState() {
+  try { const s = JSON.parse(localStorage.getItem('hc_settings')); if (s) state.limit = s.limit || 1800; } catch(_) {}
+  try { const m = localStorage.getItem(`hc_meals_${todayStr()}`); if (m) state.meals = JSON.parse(m); } catch(_) {}
+}
+
+function saveSettings() { localStorage.setItem('hc_settings', JSON.stringify({ limit: state.limit })); }
+function saveMeals() { localStorage.setItem(`hc_meals_${todayStr()}`, JSON.stringify(state.meals)); }
+
+async function sha1(str) {
+  const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+async function toBase64(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result.split(',')[1]);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+
+async function uploadCloudinary(file) {
+  const ts = Math.round(Date.now() / 1000);
+  const sig = await sha1(`timestamp=${ts}${CONFIG.apiSecret}`);
+  const fd = new FormData();
+  fd.append('file', file); fd.append('api_key', CONFIG.apiKey);
+  fd.append('timestamp', ts); fd.append('signature', sig);
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CONFIG.cloudName}/image/upload`, { method: 'POST', body: fd });
+  const d = await res.json();
+  if (!d.secure_url) throw new Error('Photo upload failed');
+  return d.secure_url;
+}
+
+async function analyseMeal(base64, mediaType) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      messages: [{ role: 'user', content: [
+        { type: 'image', source: { type: 'base64', media_type: mediaType, data: base64 } },
+        { type: 'text', text: 'Analyse this meal photo carefully. Respond ONLY with valid JSON, no markdown, no backticks: {"food_description":"concise meal name","calories":0,"protein_g":0,"carbs_g":0,"fat_g":0,"fibre_g":0,"notes":"brief accuracy note"}' }
+      ]}]
+    })
+  });
+  const d = await res.json();
+  return JSON.parse(d.content[0].text.trim());
+}
+
+async function logToSheets(meal) {
+  try { await fetch(CONFIG.sheetsUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify(meal) }); } catch(_) {}
+}
+
+function toggleSettings() {
+  state.showSettings = !state.showSettings;
+  render();
+}
+
+function render() {
+  const el = document.getElementById('screen-content');
+  if (state.showSettings) { el.innerHTML = renderSettings(); return; }
+  switch(state.screen) {
+    case 'home': el.innerHTML = renderHome(); break;
+    case 'preview': el.innerHTML = renderPreview(); break;
+    case 'loading': el.innerHTML = renderLoading(); break;
+    case 'confirm': el.innerHTML = renderConfirm(); break;
+  }
+}
+
+function renderHome() {
+  const consumed = state.meals.reduce((s, m) => s + (m.calories || 0), 0);
+  const remaining = state.limit - consumed;
+  const pct = Math.min(100, Math.round((consumed / state.limit) * 100));
+  const isOver = remaining < 0;
+  const protein = Math.round(state.meals.reduce((s, m) => s + (m.protein_g || 0), 0));
+  const carbs = Math.round(state.meals.reduce((s, m) => s + (m.carbs_g || 0), 0));
+  const fat = Math.round(state.meals.reduce((s, m) => s + (m.fat_g || 0), 0));
+  const fillColor = isOver ? '#ef4444' : pct > 80 ? '#f59e0b' : '#4ade80';
+  const mealsHtml = [...state.meals].reverse().map(m => `
+    <div class="meal-row">
+      <div style="flex:1">
+        <div class="meal-name">${m.food_description}</div>
+        <div class="meal-macros">P ${m.protein_g}g &middot; C ${m.carbs_g}g &middot; F ${m.fat_g}g</div>
+      </div>
+      <div class="meal-cal">${m.calories} kcal</div>
+    </div>`).join('');
+
+  return `
+    <div class="card">
+      <div class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em">Remaining today</div>
+      <div class="big-num ${isOver ? 'red' : 'green'}">${Math.abs(remaining)}</div>
+      <div class="sub-label">${isOver ? 'kcal over limit' : 'kcal remaining'}</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${fillColor}"></div></div>
+      <div class="bar-labels"><span>${consumed} consumed</span><span>${state.limit} limit</span></div>
+    </div>
+    ${state.meals.length > 0 ? `
+    <div class="macro-grid">
+      <div class="macro-card"><div class="macro-label">Protein</div><div class="macro-val green">${protein}<span class="macro-unit">g</span></div></div>
+      <div class="macro-card"><div class="macro-label">Carbs</div><div class="macro-val blue">${carbs}<span class="macro-unit">g</span></div></div>
+      <div class="macro-card"><div class="macro-label">Fat</div><div class="macro-val red">${fat}<span class="macro-unit">g</span></div></div>
+    </div>` : ''}
+    <div style="margin:0 20px 16px">
+      <button class="log-btn" onclick="openCamera()">📷 &nbsp;Log meal</button>
+    </div>
+    ${state.meals.length > 0 ? `
+    <div style="margin:0 20px">
+      <div class="section-label">Today's meals</div>
+      ${mealsHtml}
+    </div>` : `
+    <div class="empty">
+      <div style="font-size:14px;margin-bottom:4px">No meals logged yet</div>
+      <div style="font-size:12px">Tap the button above to start tracking</div>
+    </div>`}
+    ${state.error ? `<div class="err-box">${state.error}</div>` : ''}`;
+}
+
+function renderPreview() {
+  return `
+    <div class="padded">
+      <img src="${state.previewUrl}" class="full-img" alt="preview">
+      <p class="preview-question">Use this photo for your meal?</p>
+      <button class="primary-btn" onclick="usePhoto()">✓ &nbsp;Analyse this meal</button>
+      <button class="secondary-btn" onclick="retakePhoto()">↩ &nbsp;Retake photo</button>
+      <button class="secondary-btn" onclick="cancelPhoto()">✕ &nbsp;Cancel</button>
+    </div>`;
+}
+
+function renderLoading() {
+  return `
+    <div class="loading-wrap">
+      ${state.previewUrl ? `<img src="${state.previewUrl}" class="preview-img" alt="meal">` : ''}
+      <div class="spinner"></div>
+      <div class="status-txt">${state.status}</div>
+    </div>`;
+}
+
+function renderConfirm() {
+  const a = state.analysis;
+  return `
+    <div class="padded">
+      ${state.previewUrl ? `<img src="${state.previewUrl}" class="full-img" alt="meal">` : ''}
+      <div class="confirm-card">
+        <div class="confirm-title">${a.food_description}</div>
+        <div class="nutri-grid">
+          <div class="nutri-box"><div class="nutri-label">Calories</div><div class="nutri-val amber">${a.calories}<span class="nutri-unit">kcal</span></div></div>
+          <div class="nutri-box"><div class="nutri-label">Protein</div><div class="nutri-val green">${a.protein_g}<span class="nutri-unit">g</span></div></div>
+          <div class="nutri-box"><div class="nutri-label">Carbs</div><div class="nutri-val blue">${a.carbs_g}<span class="nutri-unit">g</span></div></div>
+          <div class="nutri-box"><div class="nutri-label">Fat</div><div class="nutri-val red">${a.fat_g}<span class="nutri-unit">g</span></div></div>
+        </div>
+        ${a.notes ? `<div class="notes">ℹ ${a.notes}</div>` : ''}
+      </div>
+      <button class="primary-btn" onclick="confirmMeal()">✓ &nbsp;Log this meal</button>
+      <button class="secondary-btn" onclick="goHome()">Cancel</button>
+    </div>`;
+}
+
+function renderSettings() {
+  return `
+    <div class="padded">
+      <div class="section-label" style="margin-bottom:16px">Settings</div>
+      <div class="settings-card">
+        <label class="settings-label">Daily calorie limit</label>
+        <input type="number" class="settings-input" id="limit-input" value="${state.limit}">
+        <div class="settings-hint">Typical weight loss range: 1,500 – 1,800 kcal/day</div>
+      </div>
+      <button class="primary-btn" onclick="saveSettingsUI()">Save</button>
+      <button class="secondary-btn" onclick="toggleSettings()">Cancel</button>
+    </div>`;
+}
+
+function openCamera() {
+  document.getElementById('file-input').click();
+}
+
+function goHome() {
+  state.screen = 'home';
+  state.pendingFile = null;
+  state.previewUrl = null;
+  state.analysis = null;
+  state.cloudUrl = null;
+  state.error = '';
+  render();
+}
+
+function cancelPhoto() {
+  state.pendingFile = null;
+  if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
+  state.previewUrl = null;
+  state.screen = 'home';
+  render();
+}
+
+function retakePhoto() {
+  state.pendingFile = null;
+  if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
+  state.previewUrl = null;
+  state.screen = 'home';
+  render();
+  setTimeout(() => document.getElementById('file-input').click(), 100);
+}
+
+async function usePhoto() {
+  if (!state.pendingFile) return;
+  state.screen = 'loading';
+  state.status = 'Saving photo & analysing meal...';
+  render();
+  try {
+    const base64 = await toBase64(state.pendingFile);
+    const [url, parsed] = await Promise.all([
+      uploadCloudinary(state.pendingFile),
+      analyseMeal(base64, state.pendingFile.type)
+    ]);
+    state.cloudUrl = url;
+    state.analysis = parsed;
+    state.screen = 'confirm';
+  } catch(err) {
+    state.error = err.message || 'Something went wrong. Try again.';
+    state.screen = 'home';
+  }
+  render();
+}
+
+async function confirmMeal() {
+  const meal = {
+    date: todayStr(),
+    timestamp: nowISO(),
+    food_description: state.analysis.food_description,
+    calories: state.analysis.calories,
+    protein_g: state.analysis.protein_g,
+    carbs_g: state.analysis.carbs_g,
+    fat_g: state.analysis.fat_g,
+    fibre_g: state.analysis.fibre_g,
+    photo_url: state.cloudUrl || ''
+  };
+  await logToSheets(meal);
+  state.meals.push(meal);
+  saveMeals();
+  state.screen = 'home';
+  state.analysis = null;
+  state.previewUrl = null;
+  state.cloudUrl = null;
+  state.pendingFile = null;
+  render();
+}
+
+function saveSettingsUI() {
+  const val = parseInt(document.getElementById('limit-input').value, 10);
+  if (val > 0) { state.limit = val; saveSettings(); }
+  state.showSettings = false;
+  render();
+}
+
+document.getElementById('file-input').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  e.target.value = '';
+  state.pendingFile = file;
+  state.previewUrl = URL.createObjectURL(file);
+  state.screen = 'preview';
+  render();
+});
+
+loadState();
+render();
+</script>
+</body>
+</html>
